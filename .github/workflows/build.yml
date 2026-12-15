@@ -1,0 +1,26 @@
+name: Build Shycord
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust
+        run: rustup toolchain install nightly-2026-11-20 --profile minimal
+      - name: Build
+        env:
+          RUSTFLAGS: -C target-feature=+crt-static
+        run: cargo +nightly-2026-11-20 build --release -p phoenix-loader -p phoenix-inject
+      - name: Collect
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory out
+          Copy-Item target/release/phoenix-inject.exe out/shycord.exe
+          Copy-Item target/release/phoenix.dll out/phoenix.dll
+          Copy-Item LICENSE, NOTICE.md out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Shycord-windows
+          path: out
